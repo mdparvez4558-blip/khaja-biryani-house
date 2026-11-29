@@ -1207,6 +1207,9 @@ async function openAdmin(section = "orders") {
 <button class="stat" data-admin-section="customers">
   👥 গ্রাহক তালিকা
 </button>
+<button class="stat" data-admin-section="promo">
+  📢 প্রচারমূলক লেখা
+</button>
     </div>
 
     <div id="adminContent" class="admin-section">
