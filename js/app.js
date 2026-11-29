@@ -1994,6 +1994,79 @@ if (section === "admins") {
 }
 
 
+// PROMOTIONAL TEXT SETTINGS
+
+if (section === "promo") {
+  const promoRef = doc(db, "site", "promo");
+  const snap = await getDoc(promoRef);
+  const data = snap.exists() ? snap.data() : {};
+
+  const defaults = {
+    line1: "স্বাদের রাজ্যে ঐতিহ্যের ছোঁয়া",
+    line2: "প্রতিটি দানায় মিশে আছে যত্ন ও ভালোবাসা",
+    line3: "সুগন্ধে মাতোয়ারা, স্বাদে অতুলনীয়",
+    line4: "ঐতিহ্যবাহী রান্নায় রসনার পরিপূর্ণ তৃপ্তি",
+    line5: "মানসম্মত খাবার, সাশ্রয়ী দামের আয়োজন",
+    line6: "আপনার প্রতিটি আয়োজনে স্বাদের বিশ্বস্ত সঙ্গী",
+    ending: "একবার খেলেই মনে থাকবে স্বাদের গল্প!"
+  };
+
+  content.innerHTML = `
+    <h3>📢 প্রচারমূলক লেখা</h3>
+
+    <label>প্রথম লাইন
+      <textarea id="promoLine1">${escapeHtml(data.line1 ?? defaults.line1)}</textarea>
+    </label>
+
+    <label>দ্বিতীয় লাইন
+      <textarea id="promoLine2">${escapeHtml(data.line2 ?? defaults.line2)}</textarea>
+    </label>
+
+    <label>তৃতীয় লাইন
+      <textarea id="promoLine3">${escapeHtml(data.line3 ?? defaults.line3)}</textarea>
+    </label>
+
+    <label>চতুর্থ লাইন
+      <textarea id="promoLine4">${escapeHtml(data.line4 ?? defaults.line4)}</textarea>
+    </label>
+
+    <label>পঞ্চম লাইন
+      <textarea id="promoLine5">${escapeHtml(data.line5 ?? defaults.line5)}</textarea>
+    </label>
+
+    <label>ষষ্ঠ লাইন
+      <textarea id="promoLine6">${escapeHtml(data.line6 ?? defaults.line6)}</textarea>
+    </label>
+
+    <label>শেষের বিশেষ বাক্য
+      <textarea id="promoEnding">${escapeHtml(data.ending ?? defaults.ending)}</textarea>
+    </label>
+
+    <button class="save" id="savePromo">প্রচারমূলক লেখা সংরক্ষণ করুন</button>
+  `;
+
+  $("savePromo").onclick = async () => {
+    try {
+      await setDoc(promoRef, {
+        line1: $("promoLine1").value.trim(),
+        line2: $("promoLine2").value.trim(),
+        line3: $("promoLine3").value.trim(),
+        line4: $("promoLine4").value.trim(),
+        line5: $("promoLine5").value.trim(),
+        line6: $("promoLine6").value.trim(),
+        ending: $("promoEnding").value.trim()
+      }, { merge: true });
+
+      alert("প্রচারমূলক লেখা সংরক্ষণ হয়েছে।");
+
+    } catch (error) {
+      alert("সংরক্ষণ হয়নি: " + error.message);
+    }
+  };
+
+  return;
+}
+
 }
 
 
