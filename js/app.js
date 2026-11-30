@@ -2127,7 +2127,7 @@ if (section === "promo") {
   return;
 }
 
-
+ } 
 
 /* ADD FOOD - FIRESTORE */
 
