@@ -2053,6 +2053,15 @@ if (section === "promo") {
   content.innerHTML = `
     <h3>📢 প্রচারমূলক লেখা</h3>
 
+    <label>
+      <input
+        type="checkbox"
+        id="promoEnabled"
+        ${data.enabled !== false ? "checked" : ""}
+      >
+      প্রচারমূলক লেখা হোমপেজে দেখান
+    </label>
+
     <label>প্রথম লাইন
       <textarea id="promoLine1">${escapeHtml(data.line1 ?? defaults.line1)}</textarea>
     </label>
