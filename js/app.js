@@ -2041,6 +2041,7 @@ if (section === "admins") {
 }
 
 
+
 // PROMOTIONAL TEXT SETTINGS
 
 if (section === "promo") {
@@ -2071,47 +2072,49 @@ if (section === "promo") {
     </label>
 
     <label>প্রথম লাইন
-      <textarea id="promoLine1">${escapeHtml(data.line1 ?? defaults.line1)}</textarea>
+      <textarea id="adminPromoLine1">${escapeHtml(data.line1 ?? defaults.line1)}</textarea>
     </label>
 
     <label>দ্বিতীয় লাইন
-      <textarea id="promoLine2">${escapeHtml(data.line2 ?? defaults.line2)}</textarea>
+      <textarea id="adminPromoLine2">${escapeHtml(data.line2 ?? defaults.line2)}</textarea>
     </label>
 
     <label>তৃতীয় লাইন
-      <textarea id="promoLine3">${escapeHtml(data.line3 ?? defaults.line3)}</textarea>
+      <textarea id="adminPromoLine3">${escapeHtml(data.line3 ?? defaults.line3)}</textarea>
     </label>
 
     <label>চতুর্থ লাইন
-      <textarea id="promoLine4">${escapeHtml(data.line4 ?? defaults.line4)}</textarea>
+      <textarea id="adminPromoLine4">${escapeHtml(data.line4 ?? defaults.line4)}</textarea>
     </label>
 
     <label>পঞ্চম লাইন
-      <textarea id="promoLine5">${escapeHtml(data.line5 ?? defaults.line5)}</textarea>
+      <textarea id="adminPromoLine5">${escapeHtml(data.line5 ?? defaults.line5)}</textarea>
     </label>
 
     <label>ষষ্ঠ লাইন
-      <textarea id="promoLine6">${escapeHtml(data.line6 ?? defaults.line6)}</textarea>
+      <textarea id="adminPromoLine6">${escapeHtml(data.line6 ?? defaults.line6)}</textarea>
     </label>
 
     <label>শেষের বিশেষ বাক্য
-      <textarea id="promoEnding">${escapeHtml(data.ending ?? defaults.ending)}</textarea>
+      <textarea id="adminPromoEnding">${escapeHtml(data.ending ?? defaults.ending)}</textarea>
     </label>
 
-    <button class="save" id="savePromo">প্রচারমূলক লেখা সংরক্ষণ করুন</button>
+    <button class="save" id="savePromo">
+      প্রচারমূলক লেখা সংরক্ষণ করুন
+    </button>
   `;
 
   $("savePromo").onclick = async () => {
     try {
       await setDoc(promoRef, {
         enabled: $("promoEnabled").checked,
-        line1: $("promoLine1").value.trim(),
-        line2: $("promoLine2").value.trim(),
-        line3: $("promoLine3").value.trim(),
-        line4: $("promoLine4").value.trim(),
-        line5: $("promoLine5").value.trim(),
-        line6: $("promoLine6").value.trim(),
-        ending: $("promoEnding").value.trim()
+        line1: $("adminPromoLine1").value.trim(),
+        line2: $("adminPromoLine2").value.trim(),
+        line3: $("adminPromoLine3").value.trim(),
+        line4: $("adminPromoLine4").value.trim(),
+        line5: $("adminPromoLine5").value.trim(),
+        line6: $("adminPromoLine6").value.trim(),
+        ending: $("adminPromoEnding").value.trim()
       }, { merge: true });
 
       alert("প্রচারমূলক লেখা সংরক্ষণ হয়েছে।");
@@ -2124,7 +2127,6 @@ if (section === "promo") {
   return;
 }
 
-}
 
 
 /* ADD FOOD - FIRESTORE */
