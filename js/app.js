@@ -324,7 +324,9 @@ const promoDoc = await getDoc(
     const offer = offerDoc.exists()
       ? offerDoc.data()
       : {};
-
+const promo = promoDoc.exists()
+  ? promoDoc.data()
+  : {};
     // OFFER SETTINGS LOAD
     offerSettings = {
       enabled: offer.enabled !== false,
