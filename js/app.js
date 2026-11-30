@@ -350,7 +350,42 @@ const promo = promoDoc.exists()
       $("address").textContent =
         contact.address || "ঢাকা, বাংলাদেশ";
     }
+// PROMOTIONAL TEXT DISPLAY
 
+if ($("promoLine1")) {
+  $("promoLine1").textContent =
+    promo.line1 ?? "স্বাদের রাজ্যে ঐতিহ্যের ছোঁয়া";
+}
+
+if ($("promoLine2")) {
+  $("promoLine2").textContent =
+    promo.line2 ?? "প্রতিটি দানায় মিশে আছে যত্ন ও ভালোবাসা";
+}
+
+if ($("promoLine3")) {
+  $("promoLine3").textContent =
+    promo.line3 ?? "সুগন্ধে মাতোয়ারা, স্বাদে অতুলনীয়";
+}
+
+if ($("promoLine4")) {
+  $("promoLine4").textContent =
+    promo.line4 ?? "ঐতিহ্যবাহী রান্নায় রসনার পরিপূর্ণ তৃপ্তি";
+}
+
+if ($("promoLine5")) {
+  $("promoLine5").textContent =
+    promo.line5 ?? "মানসম্মত খাবার, সাশ্রয়ী দামের আয়োজন";
+}
+
+if ($("promoLine6")) {
+  $("promoLine6").textContent =
+    promo.line6 ?? "আপনার প্রতিটি আয়োজনে স্বাদের বিশ্বস্ত সঙ্গী";
+}
+
+if ($("promoEnding")) {
+  $("promoEnding").textContent =
+    promo.ending ?? "একবার খেলেই মনে থাকবে স্বাদের গল্প!";
+}
     // OFFER DISPLAY
     if ($("offerText")) {
       if (
