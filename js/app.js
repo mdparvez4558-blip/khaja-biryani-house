@@ -350,6 +350,14 @@ const promo = promoDoc.exists()
       $("address").textContent =
         contact.address || "ঢাকা, বাংলাদেশ";
     }
+    // PROMOTIONAL SECTION SHOW / HIDE
+
+const promoSection = $("promoMessages");
+
+if (promoSection) {
+  promoSection.style.display =
+    promo.enabled === false ? "none" : "";
+}
 // PROMOTIONAL TEXT DISPLAY
 
 if ($("promoLine1")) {
