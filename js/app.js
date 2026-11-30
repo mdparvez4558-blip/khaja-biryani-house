@@ -314,7 +314,9 @@ async function loadSettings() {
     const offerDoc = await getDoc(
       doc(db, "site", "offers")
     );
-
+const promoDoc = await getDoc(
+  doc(db, "site", "promo")
+);
     const contact = contactDoc.exists()
       ? contactDoc.data()
       : {};
