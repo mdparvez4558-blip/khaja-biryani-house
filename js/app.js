@@ -2096,6 +2096,7 @@ if (section === "promo") {
   $("savePromo").onclick = async () => {
     try {
       await setDoc(promoRef, {
+        enabled: $("promoEnabled").checked,
         line1: $("promoLine1").value.trim(),
         line2: $("promoLine2").value.trim(),
         line3: $("promoLine3").value.trim(),
