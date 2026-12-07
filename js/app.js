@@ -586,18 +586,22 @@ async function submitOrder() {
       )
     };
 
+
     // জেলা অনুযায়ী ডেলিভারি চার্জ
     const deliveryDoc = await getDoc(
       doc(db, "site", "delivery")
     );
 
     if (!deliveryDoc.exists()) {
-      throw new Error("ডেলিভারি চার্জের তথ্য পাওয়া যায়নি।");
+      throw new Error(
+        "ডেলিভারি চার্জের তথ্য পাওয়া যায়নি।"
+      );
     }
 
     const deliveryData = deliveryDoc.data();
+
     const deliveryCharge = Number(
-      deliveryData.charges?.[district]
+      deliveryData[district]
     );
 
     if (
@@ -608,6 +612,7 @@ async function submitOrder() {
         "এই জেলার ডেলিভারি চার্জ পাওয়া যায়নি।"
       );
     }
+
 
     // খাবারের দাম
     const price = Number(food.price || 0);
