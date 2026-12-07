@@ -523,6 +523,7 @@ function openOrder(foodId) {
 
 
 
+
 /* ORDER SUBMIT */
 
 async function submitOrder() {
@@ -544,6 +545,7 @@ async function submitOrder() {
   const customerName = $("customerName")?.value.trim() || "";
   const phone = $("customerPhone")?.value.trim() || "";
   const address = $("customerAddress")?.value.trim() || "";
+  const district = $("customerDistrict")?.value || "";
   const quantity = Math.max(
     1,
     Number($("foodQty")?.value || 1)
@@ -555,10 +557,16 @@ async function submitOrder() {
     return;
   }
 
-  // আগে থেকেই WhatsApp-এর জন্য নতুন ট্যাব খোলা
+  if (!district) {
+    alert("আপনার জেলা নির্বাচন করুন।");
+    return;
+  }
+
+  // WhatsApp-এর জন্য আগে নতুন ট্যাব খোলা
   const whatsappWindow = window.open("about:blank", "_blank");
 
   try {
+    // অফারের তথ্য
     const offerDoc = await getDoc(
       doc(db, "site", "offers")
     );
@@ -578,9 +586,34 @@ async function submitOrder() {
       )
     };
 
+    // জেলা অনুযায়ী ডেলিভারি চার্জ
+    const deliveryDoc = await getDoc(
+      doc(db, "site", "delivery")
+    );
+
+    if (!deliveryDoc.exists()) {
+      throw new Error("ডেলিভারি চার্জের তথ্য পাওয়া যায়নি।");
+    }
+
+    const deliveryData = deliveryDoc.data();
+    const deliveryCharge = Number(
+      deliveryData.charges?.[district]
+    );
+
+    if (
+      !Number.isFinite(deliveryCharge) ||
+      deliveryCharge < 0
+    ) {
+      throw new Error(
+        "এই জেলার ডেলিভারি চার্জ পাওয়া যায়নি।"
+      );
+    }
+
+    // খাবারের দাম
     const price = Number(food.price || 0);
     const subtotal = price * quantity;
 
+    // অফারের হিসাব
     const offerApplied =
       offerSettings.enabled === true &&
       offerSettings.discountPercent > 0;
@@ -593,7 +626,9 @@ async function submitOrder() {
       subtotal * discountPercent / 100
     );
 
-    const total = subtotal - discount;
+    // ডেলিভারি চার্জসহ সর্বমোট
+    const total =
+      subtotal - discount + deliveryCharge;
 
     const order = {
       customerUid: user.uid,
@@ -601,6 +636,8 @@ async function submitOrder() {
       customerName,
       phone,
       address,
+      district,
+      deliveryCharge,
       foodId: food.id,
       foodName: food.name,
       price,
@@ -621,18 +658,20 @@ async function submitOrder() {
       order
     );
 
-    // WhatsApp মেসেজ তৈরি
+    // WhatsApp মেসেজ
     const message =
       `খাজা বিরানি হাউজ অর্ডার
 অর্ডার নম্বর: ${orderRef.id}
 নাম: ${customerName}
 ফোন: ${phone}
 ঠিকানা: ${address}
+জেলা: ${district}
 খাবার: ${food.name}
 পরিমাণ: ${quantity}
 মূল দাম: ৳ ${subtotal}
 ছাড়: ৳ ${discount}
-ছাড়ের পর মোট: ৳ ${total}
+ডেলিভারি চার্জ: ৳ ${deliveryCharge}
+সর্বমোট: ৳ ${total}
 নোট: ${note}`;
 
     const whatsappUrl =
@@ -641,17 +680,11 @@ async function submitOrder() {
 
     hide("orderModal");
 
-    alert(
-      offerApplied && discount > 0
-        ? "অফারসহ অর্ডার জমা হয়েছে।"
-        : "অর্ডার জমা হয়েছে।"
-    );
+    alert("অর্ডার জমা হয়েছে।");
 
-    // আগে খোলা ট্যাবে WhatsApp চালু
     if (whatsappWindow && !whatsappWindow.closed) {
       whatsappWindow.location.href = whatsappUrl;
     } else {
-      // Popup বন্ধ থাকলে বর্তমান ট্যাব থেকে WhatsApp খুলবে
       window.location.href = whatsappUrl;
     }
 
@@ -665,6 +698,7 @@ async function submitOrder() {
     );
   }
 }
+
 
 
 
