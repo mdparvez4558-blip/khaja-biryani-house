@@ -2336,11 +2336,14 @@ await loadSettings();
 await loadFoods();
 
 
+
+
 /* ORDER PRICE SUMMARY */
 
-function updateOrderSummary() {
+async function updateOrderSummary() {
   const foodSelect = $("foodSelect");
   const qtyInput = $("foodQty");
+  const districtSelect = $("customerDistrict");
 
   if (!foodSelect || !qtyInput) return;
 
@@ -2353,6 +2356,10 @@ function updateOrderSummary() {
     $("orderDiscount").textContent = "৳ ০";
     $("orderGrandTotal").textContent = "৳ ০";
     $("orderOfferMessage").textContent = "খাবার নির্বাচন করুন।";
+
+    if ($("orderDeliveryCharge")) {
+      $("orderDeliveryCharge").textContent = "৳ ০";
+    }
     return;
   }
 
@@ -2376,11 +2383,50 @@ function updateOrderSummary() {
     subtotal * discountPercent / 100
   );
 
-  const total = subtotal - discount;
+  let deliveryCharge = 0;
+  const district = districtSelect?.value || "";
+
+  if (district) {
+    try {
+      const deliveryDoc = await getDoc(
+        doc(db, "site", "delivery")
+      );
+
+      if (!deliveryDoc.exists()) {
+        throw new Error("ডেলিভারি চার্জ পাওয়া যায়নি।");
+      }
+
+      const deliveryData = deliveryDoc.data();
+
+      deliveryCharge = Number(
+        deliveryData.charges?.[district]
+      );
+
+      if (
+        !Number.isFinite(deliveryCharge) ||
+        deliveryCharge < 0
+      ) {
+        throw new Error("এই জেলার চার্জ পাওয়া যায়নি।");
+      }
+
+    } catch (error) {
+      $("orderOfferMessage").textContent =
+        "ডেলিভারি চার্জ পাওয়া যায়নি। আবার চেষ্টা করুন।";
+      return;
+    }
+  }
+
+  const total =
+    subtotal - discount + deliveryCharge;
 
   $("orderSubtotal").textContent = "৳ " + subtotal;
   $("orderDiscount").textContent = "৳ " + discount;
   $("orderGrandTotal").textContent = "৳ " + total;
+
+  if ($("orderDeliveryCharge")) {
+    $("orderDeliveryCharge").textContent =
+      "৳ " + deliveryCharge;
+  }
 
   $("orderOfferMessage").textContent =
     offerApplied
@@ -2399,6 +2445,13 @@ $("foodSelect")?.addEventListener(
 // পরিমাণ পরিবর্তন হলে হিসাব আপডেট
 $("foodQty")?.addEventListener(
   "input",
+  updateOrderSummary
+);
+
+
+// জেলা পরিবর্তন হলে হিসাব আপডেট
+$("customerDistrict")?.addEventListener(
+  "change",
   updateOrderSummary
 );
 
