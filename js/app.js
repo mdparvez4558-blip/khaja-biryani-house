@@ -2443,7 +2443,9 @@ async function updateOrderSummary() {
 deliveryCharge = Number(
   deliveryChargesCache.charges?.[district]
 );
-
+console.log("Selected District:", JSON.stringify(district));
+console.log("Available Districts:", Object.keys(deliveryChargesCache.charges));
+console.log("Delivery Charge:", deliveryCharge);
     if (
       !Number.isFinite(deliveryCharge) ||
       deliveryCharge < 0
