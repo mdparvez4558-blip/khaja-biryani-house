@@ -603,7 +603,7 @@ async function submitOrder() {
     const deliveryData = deliveryDoc.data();
 
     const deliveryCharge = Number(
-      deliveryData[district]
+      deliveryData.charges?.[district]
     );
 
     if (
