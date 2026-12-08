@@ -2428,7 +2428,7 @@ async function updateOrderSummary() {
 
     return;
   }
-
+let deliveryCharge = 0;
   try {
     // Firestore থেকে চার্জ লোড
     if (deliveryChargesCache === null) {
