@@ -2392,7 +2392,7 @@ async function updateOrderSummary() {
 
   const subtotal = price * quantity;
 
-  // অফারের হিসাব
+    // অফারের হিসাব
   const offerApplied =
     offerSettings.enabled === true &&
     Number(offerSettings.discountPercent) > 0;
@@ -2407,20 +2407,12 @@ async function updateOrderSummary() {
 
   // জেলা নির্বাচন
   const district = districtSelect?.value || "";
-// জেলা নির্বাচন
-const district = districtSelect?.value || "";
 
-// জেলা যাচাই
-console.log(
-  "ওয়েবসাইটের জেলা:",
-  JSON.stringify(district)
-);
-
-console.log(
-  "Firestore-এর জেলা:",
-  Object.keys(deliveryChargesCache?.charges || {})
-);
-  
+  // জেলা যাচাই
+  console.log(
+    "ওয়েবসাইটের জেলা:",
+    JSON.stringify(district)
+  );
 
   if (!district) {
     subtotalElement.textContent = "৳ " + subtotal;
