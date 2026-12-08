@@ -2344,6 +2344,7 @@ await loadFoods();
 
 
 
+
 /* ORDER PRICE SUMMARY */
 
 // ডেলিভারি চার্জ একবার Firestore থেকে লোড করে রাখা
@@ -2500,5 +2501,6 @@ $("customerDistrict")?.addEventListener(
 
 // প্রথমবার হিসাব দেখানো
 updateOrderSummary();
+
 
 
