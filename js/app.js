@@ -2407,8 +2407,20 @@ async function updateOrderSummary() {
 
   // জেলা নির্বাচন
   const district = districtSelect?.value || "";
+// জেলা নির্বাচন
+const district = districtSelect?.value || "";
 
-  let deliveryCharge = 0;
+// জেলা যাচাই
+console.log(
+  "ওয়েবসাইটের জেলা:",
+  JSON.stringify(district)
+);
+
+console.log(
+  "Firestore-এর জেলা:",
+  Object.keys(deliveryChargesCache?.charges || {})
+);
+  
 
   if (!district) {
     subtotalElement.textContent = "৳ " + subtotal;
