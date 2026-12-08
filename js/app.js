@@ -2407,7 +2407,9 @@ async function updateOrderSummary() {
 
   // জেলা নির্বাচন
   const district = districtSelect?.value || "";
-
+console.log("জেলা নির্বাচনের পর:", district);
+console.log("খাবারের দাম:", food.price);
+console.log("খাবারের পরিমাণ:", quantity);
   // জেলা যাচাই
   console.log(
     "ওয়েবসাইটের জেলা:",
