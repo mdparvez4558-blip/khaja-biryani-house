@@ -2343,7 +2343,11 @@ await loadFoods();
 
 
 
+
 /* ORDER PRICE SUMMARY */
+
+// ডেলিভারি চার্জ একবার Firestore থেকে লোড করে রাখা
+let deliveryChargesCache = null;
 
 async function updateOrderSummary() {
   const foodSelect = $("foodSelect");
@@ -2356,19 +2360,28 @@ async function updateOrderSummary() {
     item => item.id === foodSelect.value
   );
 
-  if (!food) {
-    $("orderSubtotal").textContent = "৳ ০";
-    $("orderDiscount").textContent = "৳ ০";
-    $("orderGrandTotal").textContent = "৳ ০";
-    $("orderOfferMessage").textContent = "খাবার নির্বাচন করুন।";
+  const subtotalElement = $("orderSubtotal");
+  const discountElement = $("orderDiscount");
+  const deliveryElement = $("orderDeliveryCharge");
+  const totalElement = $("orderGrandTotal");
+  const messageElement = $("orderOfferMessage");
 
-    if ($("orderDeliveryCharge")) {
-      $("orderDeliveryCharge").textContent = "৳ ০";
+  if (!food) {
+    subtotalElement.textContent = "৳ ০";
+    discountElement.textContent = "৳ ০";
+    totalElement.textContent = "৳ ০";
+
+    if (deliveryElement) {
+      deliveryElement.textContent = "৳ ০";
     }
+
+    messageElement.textContent = "খাবার নির্বাচন করুন।";
     return;
   }
 
+  // খাবারের দাম ও পরিমাণ
   const price = Number(food.price || 0);
+
   const quantity = Math.max(
     1,
     Math.floor(Number(qtyInput.value) || 1)
@@ -2376,9 +2389,10 @@ async function updateOrderSummary() {
 
   const subtotal = price * quantity;
 
+  // অফারের হিসাব
   const offerApplied =
     offerSettings.enabled === true &&
-    offerSettings.discountPercent > 0;
+    Number(offerSettings.discountPercent) > 0;
 
   const discountPercent = offerApplied
     ? Number(offerSettings.discountPercent)
@@ -2388,55 +2402,78 @@ async function updateOrderSummary() {
     subtotal * discountPercent / 100
   );
 
-  let deliveryCharge = 0;
+  // জেলা নির্বাচন
   const district = districtSelect?.value || "";
 
-  if (district) {
-    try {
+  let deliveryCharge = 0;
+
+  if (!district) {
+    subtotalElement.textContent = "৳ " + subtotal;
+    discountElement.textContent = "৳ " + discount;
+    totalElement.textContent = "৳ " + (subtotal - discount);
+
+    if (deliveryElement) {
+      deliveryElement.textContent = "জেলা নির্বাচন করুন";
+    }
+
+    messageElement.textContent =
+      "ডেলিভারি চার্জ জানতে আপনার জেলা নির্বাচন করুন।";
+
+    return;
+  }
+
+  try {
+    // Firestore থেকে চার্জ লোড
+    if (deliveryChargesCache === null) {
       const deliveryDoc = await getDoc(
         doc(db, "site", "delivery")
       );
 
       if (!deliveryDoc.exists()) {
-        throw new Error("ডেলিভারি চার্জ পাওয়া যায়নি।");
+        throw new Error("ডেলিভারি চার্জের তথ্য পাওয়া যায়নি।");
       }
 
-      const deliveryData = deliveryDoc.data();
-
-      deliveryCharge = Number(
-        deliveryData.charges?.[district]
-      );
-
-      if (
-        !Number.isFinite(deliveryCharge) ||
-        deliveryCharge < 0
-      ) {
-        throw new Error("এই জেলার চার্জ পাওয়া যায়নি।");
-      }
-
-    } catch (error) {
-      $("orderOfferMessage").textContent =
-        "ডেলিভারি চার্জ পাওয়া যায়নি। আবার চেষ্টা করুন।";
-      return;
+      deliveryChargesCache = deliveryDoc.data();
     }
+
+    // তোমার Firestore-এ জেলার চার্জ সরাসরি Field-এ রাখা আছে
+    deliveryCharge = Number(
+      deliveryChargesCache[district]
+    );
+
+    if (
+      !Number.isFinite(deliveryCharge) ||
+      deliveryCharge < 0
+    ) {
+      throw new Error("এই জেলার ডেলিভারি চার্জ পাওয়া যায়নি।");
+    }
+
+  } catch (error) {
+    if (deliveryElement) {
+      deliveryElement.textContent = "পাওয়া যায়নি";
+    }
+
+    messageElement.textContent = error.message;
+    return;
   }
 
+  // ছাড় ও ডেলিভারি চার্জসহ সর্বমোট
   const total =
     subtotal - discount + deliveryCharge;
 
-  $("orderSubtotal").textContent = "৳ " + subtotal;
-  $("orderDiscount").textContent = "৳ " + discount;
-  $("orderGrandTotal").textContent = "৳ " + total;
+  // হিসাব দেখানো
+  subtotalElement.textContent = "৳ " + subtotal;
+  discountElement.textContent = "৳ " + discount;
 
-  if ($("orderDeliveryCharge")) {
-    $("orderDeliveryCharge").textContent =
-      "৳ " + deliveryCharge;
+  if (deliveryElement) {
+    deliveryElement.textContent = "৳ " + deliveryCharge;
   }
 
-  $("orderOfferMessage").textContent =
-    offerApplied
-      ? discountPercent + "% ছাড় প্রয়োগ হয়েছে।"
-      : "বর্তমানে কোনো ছাড় নেই।";
+  totalElement.textContent = "৳ " + total;
+
+  messageElement.textContent = offerApplied
+    ? discountPercent + "% ছাড় প্রয়োগ হয়েছে।"
+    : "বর্তমানে কোনো ছাড় নেই।";
 }
 
 
@@ -2463,4 +2500,5 @@ $("customerDistrict")?.addEventListener(
 
 // প্রথমবার হিসাব দেখানো
 updateOrderSummary();
+
 
