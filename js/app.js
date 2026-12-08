@@ -2453,13 +2453,17 @@ console.log("Delivery Charge:", deliveryCharge);
       throw new Error("এই জেলার ডেলিভারি চার্জ পাওয়া যায়নি।");
     }
 
-  } catch (error) {
+    } catch (error) {
+    console.error("Delivery Error:", error);
+
+    deliveryCharge = 0;
+
     if (deliveryElement) {
-      deliveryElement.textContent = "পাওয়া যায়নি";
+      deliveryElement.textContent = "চার্জ পাওয়া যায়নি";
     }
 
-    messageElement.textContent = error.message;
-    return;
+    messageElement.textContent =
+      "ডেলিভারি চার্জ লোড হয়নি। খাবারের হিসাব দেখানো হচ্ছে।";
   }
 
   // ছাড় ও ডেলিভারি চার্জসহ সর্বমোট
