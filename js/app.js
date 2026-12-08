@@ -2437,10 +2437,10 @@ async function updateOrderSummary() {
       deliveryChargesCache = deliveryDoc.data();
     }
 
-    // তোমার Firestore-এ জেলার চার্জ সরাসরি Field-এ রাখা আছে
-    deliveryCharge = Number(
-      deliveryChargesCache[district]
-    );
+    // Firestore-এর charges Map থেকে জেলার চার্জ নেওয়া
+deliveryCharge = Number(
+  deliveryChargesCache.charges?.[district]
+);
 
     if (
       !Number.isFinite(deliveryCharge) ||
