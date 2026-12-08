@@ -518,6 +518,8 @@ function openOrder(foodId) {
   if (foodId && $("foodSelect")) {
     $("foodSelect").value = foodId;
   }
+
+  updateOrderSummary();
 }
 
 
