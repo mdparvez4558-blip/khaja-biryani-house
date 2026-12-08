@@ -2468,6 +2468,7 @@ console.log("Delivery Charge:", deliveryCharge);
 
     messageElement.textContent =
       "ডেলিভারি চার্জ লোড হয়নি। খাবারের হিসাব দেখানো হচ্ছে।";
+    return;
   }
 
   // ছাড় ও ডেলিভারি চার্জসহ সর্বমোট
